@@ -207,7 +207,17 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		engine.startGame({
+		// swPrimera: el paquete de la primera visita pasa por el service worker y queda guardado
+		const swPrimera = (!GODOT_CONFIG['serviceWorker'] || !('serviceWorker' in navigator) || navigator.serviceWorker.controller)
+			? Promise.resolve()
+			: Promise.race([
+				new Promise((resolve) => {
+					navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+					engine.installServiceWorker().catch(resolve);
+				}),
+				new Promise((resolve) => setTimeout(resolve, 6000)),
+			]);
+		swPrimera.then(() => engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
@@ -217,7 +227,7 @@ const engine = new Engine(GODOT_CONFIG);
 					statusProgress.removeAttribute('max');
 				}
 			},
-		}).then(() => {
+		})).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
