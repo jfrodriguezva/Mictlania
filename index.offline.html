@@ -1,41 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>You are offline</title>
-		<style>
-html {
-	background-color: #000000;
-	color: #ffffff;
-}
-
-body {
-	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	margin: 2rem;
-}
-
-p {
-	margin-block: 1rem;
-}
-
-button {
-	display: block;
-	padding: 1rem 2rem;
-	margin: 3rem auto 0;
-}
-		</style>
-	</head>
-	<body>
-		<h1>You are offline</h1>
-		<p>This application requires an Internet connection to run for the first time.</p>
-		<p>Press the button below to try reloading:</p>
-		<button type="button">Reload</button>
-		<script>
-document.querySelector('button').addEventListener('click', () => {
-	window.location.reload();
-});
-		</script>
-	</body>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mictlania · sin conexión</title>
+<style>
+html{background:#0b0910;color:#e8dfc8;font-family:Georgia,serif}
+body{margin:2rem auto;max-width:34rem;padding:0 1.2rem;text-align:center}
+h1{color:#f7d577;font-weight:normal}
+p{line-height:1.5}
+.en{color:#a39cb3;font-size:.92rem}
+button{margin:2rem auto 0;padding:.9rem 2rem;font:inherit;font-size:1.1rem;color:#0b0910;background:#e6b64a;border:0;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>Sin conexión</h1>
+<p>La primera vez Mictlania necesita internet para descargarse. Después abre sin red; para tener también todo el
+arte de los lugares, usa en el juego <b>Sistema › Jugar sin conexión</b>.</p>
+<p class="en">You are offline. Mictlania needs the internet the first time it opens; after that it starts without a
+connection. To keep every region's art too, use <b>System › Play offline</b> in the game.</p>
+<button type="button" onclick="location.reload()">Volver a intentar · Retry</button>
+</body>
 </html>

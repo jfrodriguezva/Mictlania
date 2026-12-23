@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798041435|825980922';
+const CACHE_VERSION = '1798048974|1075966195';
 /** @type {string} */
 const CACHE_PREFIX = 'Mictlania-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -92,6 +92,62 @@ async function fetchAndCache(event, cache, isCacheable) {
 	return response;
 }
 
+
+// mxArte: el arte por bloques y bajo demanda, guardado en disco para jugar sin conexión (tools/postexport_web.py)
+const ART_CACHE = 'Mictlania-arte';
+const ART_BLOCK = /\/bloques\/([^/]+)-[0-9a-f]{6,}\.zip$/;
+const ART_LAZY = /\/assets\/sprites\/(cine|galeria|intro)\//;
+async function mxArteBlock(request) {
+	const cache = await caches.open(ART_CACHE);
+	const hit = await cache.match(request);
+	if (hit) {
+		return hit;
+	}
+	const response = await fetch(request);
+	if (response.ok) {
+		const id = new URL(request.url).pathname.match(ART_BLOCK)[1];
+		await cache.put(request, response.clone());
+		for (const old of await cache.keys()) {
+			const m = new URL(old.url).pathname.match(ART_BLOCK);
+			if (m && m[1] === id && old.url !== request.url) {
+				await cache.delete(old);
+			}
+		}
+	}
+	return response;
+}
+async function mxArteLazy(request) {
+	const cache = await caches.open(ART_CACHE);
+	try {
+		const response = await fetch(request);
+		if (response.ok) {
+			await cache.put(request, response.clone());
+		}
+		return response;
+	} catch (e) {
+		const hit = await cache.match(request);
+		if (hit) {
+			return hit;
+		}
+		throw e;
+	}
+}
+function mxArte(event) {
+	if (event.request.method !== 'GET') {
+		return false;
+	}
+	const path = new URL(event.request.url).pathname;
+	if (ART_BLOCK.test(path)) {
+		event.respondWith(mxArteBlock(event.request));
+		return true;
+	}
+	if (ART_LAZY.test(path)) {
+		event.respondWith(mxArteLazy(event.request));
+		return true;
+	}
+	return false;
+}
+
 self.addEventListener(
 	'fetch',
 	/**
@@ -99,6 +155,9 @@ self.addEventListener(
 	 * @param {FetchEvent} event
 	 */
 	(event) => {
+		if (mxArte(event)) {
+			return;
+		}
 		const isNavigate = event.request.mode === 'navigate';
 		const url = event.request.url || '';
 		const referrer = event.request.referrer || '';
@@ -133,6 +192,9 @@ self.addEventListener(
 					}
 				}
 				let cached = await cache.match(event.request);
+				if (cached == null && isNavigate) {
+					cached = await cache.match(CACHED_FILES[0]);
+				}
 				if (cached != null) {
 					if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
 						cached = ensureCrossOriginIsolationHeaders(cached);
